@@ -526,6 +526,33 @@ Repeat for **both** `novabridgegrant` and `futurenestfund`, once the code is dep
     row and the `poll()` JS row-builder) giving the message-count badge an actual background.
   - Pushed to GitHub and deployed to futurenestfund via `scripts/deploy-2026-09-10c.sh`
     (two files: the view, this doc). Deploy ran clean, no errors — **live on futurenestfund.**
+- **2026-09-30** — Deployed the full Email Inbox system to **novabridgegrant**, which had
+  never received this rollout (all of §11 above only ever shipped to futurenestfund; the
+  earlier "novabridgegrant: not yet started this rollout" / "not yet on this fix" notes were
+  accurate at the time and are left as-is above rather than rewritten). Confirmed via direct
+  `psql` against novabridgegrant's DB first that all 4 tables and `email_inbox%` settings were
+  genuinely absent (zero rows), so this was a real fresh deploy, not a re-run.
+  - Built one consolidated script, `scripts/deploy-email-inbox-novabridgegrant-2026-09-30.sh`,
+    pulling the union of all 4 prior email-inbox deploy scripts' files (29 total) at their
+    current/latest content in one pass, instead of asking the user to run 4 separate scripts —
+    each file's raw GitHub URL verified `200` and spot-checked to match the local working tree
+    before handing it off.
+  - User ran it from novabridgegrant's cPanel Terminal: all 29 files pulled clean,
+    `optimize:clear` no errors across all 6 subsystems.
+  - Schema: `php artisan migrate --force --path=database/migrations/2026_09_10_000000_create_email_inbox_tables.php`
+    (novabridgegrant has working `php`/`artisan`, same preferred method as futurenestfund's
+    original deploy, per the note earlier in this section) — ran clean, `5,025ms DONE`.
+  - Permissions: `scripts/email-inbox-seed-permissions.php` — `4 / 4` present.
+  - **Independently re-verified via direct `psql`** (not just trusting artisan/script output):
+    all 4 tables (`email_addresses`, `emails`, `email_attachments`, `email_webhook_events`)
+    exist, the migration ledger row is present (batch `103`), and all 4
+    `email-inbox-*` permissions exist with the correct `guard_name`/`category`. Site health
+    checked after — `/` → `302`, `/admin/login` → `200`, `/login` → `200`, no 500s.
+  - **Status: novabridgegrant now has the full Email Inbox system live — code, schema, and
+    permissions all confirmed, matching futurenestfund.** Feature flag is off by default, so
+    nothing user-visible changed. Still ahead for novabridgegrant: the manual Resend/Cloudflare
+    runbook (§7) for `mail.novabridgegrant.org`, turning the feature flag on, adding an
+    address, and a real live send/receive test — none of that has been done on this host yet.
 
 ## 12. Outbound email template — header, footer, responsive (build plan, 2026-09-10)
 
