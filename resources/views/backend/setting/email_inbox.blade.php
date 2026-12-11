@@ -2,6 +2,7 @@
 @section('setting-title')
     {{ __('Email Inbox') }}
 @endsection
+
 @section('title')
     {{ __('Email Inbox') }}
 @endsection
@@ -51,16 +52,28 @@
                     <div class="site-input-groups row">
                         <div class="col-sm-4 col-label">{{ __('Resend API Key') }}</div>
                         <div class="col-sm-8">
-                            <input type="password" class="box-input" name="email_inbox_api_key" autocomplete="new-password"
+                            <div class="secret-input-wrap">
+                            <input type="password" class="box-input secret-input" name="email_inbox_api_key" autocomplete="new-password"
                                    value="{{ !config('app.demo') ? old('email_inbox_api_key', setting('email_inbox_api_key','email_inbox')) : 'demo-mode' }}"/>
+                            <button type="button" class="secret-toggle" aria-label="{{ __('Show value') }}" title="{{ __('Show / hide') }}">
+                                <span class="secret-toggle-show"><i data-lucide="eye"></i></span>
+                                <span class="secret-toggle-hide d-none"><i data-lucide="eye-off"></i></span>
+                            </button>
+                            </div>
                         </div>
                     </div>
 
                     <div class="site-input-groups row">
                         <div class="col-sm-4 col-label">{{ __('Resend Webhook Signing Secret') }}</div>
                         <div class="col-sm-8">
-                            <input type="password" class="box-input" name="email_inbox_webhook_secret" autocomplete="new-password"
+                            <div class="secret-input-wrap">
+                            <input type="password" class="box-input secret-input" name="email_inbox_webhook_secret" autocomplete="new-password"
                                    value="{{ !config('app.demo') ? old('email_inbox_webhook_secret', setting('email_inbox_webhook_secret','email_inbox')) : 'demo-mode' }}"/>
+                            <button type="button" class="secret-toggle" aria-label="{{ __('Show value') }}" title="{{ __('Show / hide') }}">
+                                <span class="secret-toggle-show"><i data-lucide="eye"></i></span>
+                                <span class="secret-toggle-hide d-none"><i data-lucide="eye-off"></i></span>
+                            </button>
+                            </div>
                         </div>
                     </div>
 
@@ -199,3 +212,31 @@
     </div>
 
 @endsection
+
+@push('style')
+    <style>
+        .secret-input-wrap { position: relative; }
+        .secret-input-wrap .secret-input { padding-right: 48px; }
+        .secret-input-wrap .secret-toggle {
+            position: absolute; top: 50%; right: 12px; transform: translateY(-50%);
+            border: none; background: transparent; padding: 4px; line-height: 0;
+            color: #5e3fc9; cursor: pointer;
+        }
+        .secret-input-wrap .secret-toggle svg { width: 18px; height: 18px; }
+    </style>
+@endpush
+
+@push('single-script')
+    <script>
+        document.querySelectorAll('.secret-input-wrap .secret-toggle').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = btn.parentElement.querySelector('.secret-input');
+                var reveal = input.type === 'password';
+                input.type = reveal ? 'text' : 'password';
+                btn.querySelector('.secret-toggle-show').classList.toggle('d-none', reveal);
+                btn.querySelector('.secret-toggle-hide').classList.toggle('d-none', !reveal);
+                btn.setAttribute('aria-label', reveal ? '{{ __('Hide value') }}' : '{{ __('Show value') }}');
+            });
+        });
+    </script>
+@endpush
