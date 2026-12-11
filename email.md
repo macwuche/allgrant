@@ -553,6 +553,10 @@ Repeat for **both** `novabridgegrant` and `futurenestfund`, once the code is dep
     nothing user-visible changed. Still ahead for novabridgegrant: the manual Resend/Cloudflare
     runbook (§7) for `mail.novabridgegrant.org`, turning the feature flag on, adding an
     address, and a real live send/receive test — none of that has been done on this host yet.
+- **2026-12-11** — Added a show/hide eye toggle to the Settings > Email Inbox "Resend API Key"
+  and "Resend Webhook Signing Secret" fields (`backend/setting/email_inbox.blade.php` only, see
+  `work.md` 2026-12-11 #1). Committed `64ffa6b`, deploy script `scripts/deploy-2026-12-11.sh`; not
+  yet pushed (no GitHub token this session) or deployed.
 
 ## 12. Outbound email template — header, footer, responsive (build plan, 2026-09-10)
 
